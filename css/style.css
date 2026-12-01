@@ -1402,11 +1402,16 @@ body.light .btn:hover{
 }
 
 .avatar-img {
-    width: 300px;
+    width: 337px;
     object-fit: contain;
-    padding: 8%;
+    padding-top: 3%;
     filter: drop-shadow(0 10px 30px rgba(66, 214, 197, 0.3));
     transition: transform 0.5s ease;
+}
+
+
+.img-icon{
+    width: 100px;
 }
 
 .avatar-card:hover .avatar-img {
