@@ -1457,7 +1457,7 @@ body.light .btn:hover{
 
 
 .img-icon{
-    width: 200px;
+    width: clamp(112px, 8vw, 130px);
     height: auto;
     display: block;
 }
@@ -5635,7 +5635,20 @@ body.light .chat-message.bot .chat-bubble {
     }
 
     .navbar .img-icon {
-        width: 84px;
+        width: clamp(100px, 30vw, 118px);
+        max-width: 118px;
+        height: auto;
+        object-fit: contain;
+    }
+
+    .navbar .logo,
+    .navbar .logo a {
+        display: flex;
+        align-items: center;
+    }
+
+    .navbar .logo {
+        max-width: 118px;
     }
 
     .nav-buttons {
