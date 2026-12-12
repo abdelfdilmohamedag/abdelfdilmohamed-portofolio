@@ -5635,7 +5635,7 @@ body.light .chat-message.bot .chat-bubble {
     }
 
     .navbar .img-icon {
-        width: clamp(100px, 30vw, 118px);
+        width: 300px;
         max-width: 118px;
         height: auto;
         object-fit: contain;
