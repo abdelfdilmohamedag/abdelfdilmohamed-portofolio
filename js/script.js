@@ -1280,47 +1280,128 @@ async function addReviewToSupabase(name, role, text, stars) {
 }
 
 // ==========================================
-//   عرض آراء العملاء - مع زر "عرض المزيد"
+//   عرض آراء العملاء
 // ==========================================
-const INITIAL_VISIBLE = 2;
-let isExpanded = false;
-
-
 function renderReviews() {
     const grid = document.getElementById('testimonialsGrid');
-    const showMoreWrapper = document.getElementById('showMoreWrapper');
     if (!grid) return;
 
     grid.innerHTML = '';
-    isExpanded = false;
 
     if (!reviews || reviews.length === 0) {
-        showMoreWrapper.style.display = 'none';
         grid.innerHTML = `<div style="text-align:center;padding:2rem;width:100%;color:var(--text-secondary)">لا توجد آراء حالياً، كن أول من يضيف رأيه!</div>`;
+        initTestimonialsSlider();
         return;
     }
 
-    if (reviews.length <= INITIAL_VISIBLE) {
-        showMoreWrapper.style.display = 'none';
-        reviews.forEach(r => grid.appendChild(createReviewCard(r, true)));
-        if (window.AOS) AOS.refresh();
-        console.log(`✅ عرض الكل: ${reviews.length} رأي (بدون زر)`);
-        return;
-    }
-
-    reviews.forEach((r, index) => {
-        const card = createReviewCard(r, index < INITIAL_VISIBLE);
-        if (index >= INITIAL_VISIBLE) {
-            card.classList.add('hidden-review');
-        }
-        grid.appendChild(card);
-    });
-
-    showMoreWrapper.style.display = 'block';
-    updateShowMoreButton();
+    reviews.forEach(r => grid.appendChild(createReviewCard(r, true)));
+    initTestimonialsSlider();
 
     if (window.AOS) AOS.refresh();
-    console.log(`✅ عرض ${INITIAL_VISIBLE} من ${reviews.length} رأي — زر المزيد ظاهر`);
+    console.log(`✅ عرض جميع الآراء: ${reviews.length}`);
+}
+
+function initTestimonialsSlider() {
+    const track = document.getElementById('testimonialsGrid');
+    if (!track) return;
+
+    const slider = track.closest('.testimonials-slider');
+    const cards = Array.from(track.querySelectorAll('.testimonial-card'));
+    const dotsContainer = slider?.querySelector('.testimonials-dots');
+    const nextBtn = slider?.querySelector('.testimonials-next');
+    const prevBtn = slider?.querySelector('.testimonials-prev');
+    if (!slider || !dotsContainer) return;
+
+    dotsContainer.innerHTML = '';
+    cards.forEach((_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'slider-dot';
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', `الانتقال إلى الرأي ${index + 1}`);
+        dot.addEventListener('click', () => scrollToReview(index));
+        dotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(dotsContainer.querySelectorAll('.slider-dot'));
+    let currentIndex = 0;
+
+    function updateDots(index) {
+        dots.forEach((dot, dotIndex) => {
+            dot.classList.toggle('active', dotIndex === index);
+            dot.setAttribute('aria-selected', dotIndex === index ? 'true' : 'false');
+        });
+    }
+
+    function scrollToReview(index) {
+        if (index < 0 || index >= cards.length) return;
+        const cardRect = cards[index].getBoundingClientRect();
+        const trackRect = track.getBoundingClientRect();
+        track.scrollBy({
+            left: cardRect.left - trackRect.left,
+            behavior: 'smooth'
+        });
+        currentIndex = index;
+        updateDots(index);
+    }
+
+    if (nextBtn) {
+        nextBtn.onclick = cards.length
+            ? () => scrollToReview((currentIndex + 1) % cards.length)
+            : null;
+    }
+    if (prevBtn) {
+        prevBtn.onclick = cards.length
+            ? () => scrollToReview((currentIndex - 1 + cards.length) % cards.length)
+            : null;
+    }
+
+    let scrollTimeout;
+    track.onscroll = () => {
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+            const trackRect = track.getBoundingClientRect();
+            let closestIndex = 0;
+            let closestDistance = Infinity;
+
+            cards.forEach((card, index) => {
+                const distance = Math.abs(card.getBoundingClientRect().left - trackRect.left);
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closestIndex = index;
+                }
+            });
+
+            if (closestIndex !== currentIndex) {
+                currentIndex = closestIndex;
+                updateDots(currentIndex);
+            }
+        }, 100);
+    };
+
+    slider.querySelector('.testimonials-controls').style.display =
+        cards.length > 1 ? '' : 'none';
+    updateDots(0);
+
+    if (cards.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (window.testimonialsAutoplayTimer) {
+            clearInterval(window.testimonialsAutoplayTimer);
+        }
+
+        let paused = false;
+        slider.addEventListener('mouseenter', () => { paused = true; });
+        slider.addEventListener('mouseleave', () => { paused = false; });
+        slider.addEventListener('focusin', () => { paused = true; });
+        slider.addEventListener('focusout', () => { paused = false; });
+        track.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+        track.addEventListener('touchend', () => { paused = false; }, { passive: true });
+
+        window.testimonialsAutoplayTimer = setInterval(() => {
+            if (!paused && !document.hidden) {
+                scrollToReview((currentIndex + 1) % cards.length);
+            }
+        }, 4200);
+    }
 }
 
 // ==========================================
@@ -1349,84 +1430,6 @@ function createReviewCard(r, useAOS) {
     return card;
 }
 
-// ==========================================
-//   تحديث نص وأيقونة الزر
-// ==========================================
-function updateShowMoreButton() {
-    const btn = document.getElementById('showMoreBtn');
-    if (!btn) return;
-
-    const hiddenCount = reviews.length - INITIAL_VISIBLE;
-
-    if (isExpanded) {
-        btn.innerHTML = `
-            <span>عرض أقل</span>
-            <i class="fas fa-chevron-down"></i>
-        `;
-        btn.classList.add('expanded');
-    } else {
-        btn.innerHTML = `
-            <span>عرض المزيد من الآراء (${hiddenCount})</span>
-            <i class="fas fa-chevron-down"></i>
-        `;
-        btn.classList.remove('expanded');
-    }
-}
-
-// ==========================================
-//   تبديل العرض / الإخفاء
-// ==========================================
-function toggleShowMore() {
-    const grid = document.getElementById('testimonialsGrid');
-    if (!grid) return;
-
-    const hiddenCards = grid.querySelectorAll('.testimonial-card.hidden-review');
-    const visibleExtraCards = grid.querySelectorAll('.testimonial-card.reveal-review');
-
-    if (!isExpanded) {
-        hiddenCards.forEach((card, index) => {
-            card.classList.remove('hidden-review');
-            card.classList.add('reveal-review');
-            card.style.animationDelay = `${index * 0.06}s`;
-        });
-        isExpanded = true;
-        console.log(`📂 تم توسيع العرض — إظهار ${hiddenCards.length} رأي إضافي`);
-    } else {
-        visibleExtraCards.forEach(card => {
-            card.classList.remove('reveal-review');
-        });
-
-        const allCards = grid.querySelectorAll('.testimonial-card');
-        allCards.forEach((card, index) => {
-            if (index >= INITIAL_VISIBLE) {
-                card.classList.add('hidden-review');
-            }
-        });
-        isExpanded = false;
-
-        const section = document.getElementById('testimonials');
-        if (section) {
-            const y = section.getBoundingClientRect().top + window.scrollY - 100;
-            window.scrollTo({ top: y, behavior: 'smooth' });
-        }
-        console.log(`📁 تم إخفاء الآراء الإضافية — عرض ${INITIAL_VISIBLE} فقط`);
-    }
-
-    updateShowMoreButton();
-
-    if (window.AOS) setTimeout(() => AOS.refresh(), 100);
-}
-
-// ==========================================
-//   ربط الأزرار
-// ==========================================
-document.addEventListener('DOMContentLoaded', () => {
-    const showMoreBtn = document.getElementById('showMoreBtn');
-    if (showMoreBtn) {
-        showMoreBtn.addEventListener('click', toggleShowMore);
-    }
-});
-
 // حماية من XSS
 function escapeHtml(str) {
     return String(str)
@@ -1442,6 +1445,12 @@ function escapeHtml(str) {
 // ============================================================
 document.addEventListener('DOMContentLoaded', function () {
     console.log('🚀 بدء تهيئة الموقع...');
+
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+        navigator.serviceWorker.register('./sw.js').catch(error => {
+            console.warn('تعذر تسجيل Service Worker:', error);
+        });
+    }
 
     AOS.init({ duration: 800, once: true, easing: 'ease-out' });
 
@@ -1460,15 +1469,34 @@ document.addEventListener('DOMContentLoaded', function () {
     const hamburger = document.getElementById('hamburger');
     const mobileMenu = document.getElementById('mobileMenu');
     const mobileClose = document.getElementById('mobileMenuClose');
+    const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
+    const closeMobileMenu = () => {
+        if (mobileMenu) mobileMenu.classList.remove('open');
+        document.body.classList.remove('mobile-menu-open');
+    };
+    const openMobileMenu = () => {
+        if (mobileMenu) mobileMenu.classList.add('open');
+        document.body.classList.add('mobile-menu-open');
+    };
     if (hamburger && mobileMenu) {
-        hamburger.addEventListener('click', () => mobileMenu.classList.add('open'));
+        hamburger.addEventListener('click', openMobileMenu);
+    }
+    const mobileMenuTrigger = document.getElementById('mobileMenuTrigger');
+    if (mobileMenuTrigger) {
+        mobileMenuTrigger.addEventListener('click', openMobileMenu);
     }
     if (mobileClose && mobileMenu) {
-        mobileClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+        mobileClose.addEventListener('click', closeMobileMenu);
         mobileMenu.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => mobileMenu.classList.remove('open'));
+            link.addEventListener('click', closeMobileMenu);
         });
     }
+    if (mobileMenuBackdrop) {
+        mobileMenuBackdrop.addEventListener('click', closeMobileMenu);
+    }
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeMobileMenu();
+    });
 
     // تبديل الثيم
     const themeBtn = document.getElementById('themeToggle');
@@ -1495,6 +1523,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const progressBar = document.getElementById('progressBar');
     const scrollFill = document.getElementById('scrollFill');
     const backToTop = document.getElementById('backToTop');
+    const navbar = document.getElementById('navbar');
 
     window.addEventListener('scroll', function () {
         const total = document.documentElement.scrollHeight - window.innerHeight;
@@ -1502,12 +1531,42 @@ document.addEventListener('DOMContentLoaded', function () {
         if (progressBar) progressBar.style.width = progress + '%';
         if (scrollFill) scrollFill.style.height = progress + '%';
         if (backToTop) backToTop.classList.toggle('show', window.scrollY > 300);
+        if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 20);
     });
 
     if (backToTop) {
         backToTop.addEventListener('click', () => {
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
+    }
+
+    const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"], .mobile-menu a[href^="#"]'));
+    const navSections = navLinks
+        .map(link => document.querySelector(link.getAttribute('href')))
+        .filter(Boolean);
+
+    if ('IntersectionObserver' in window && navSections.length) {
+        const navObserver = new IntersectionObserver((entries) => {
+            const visibleEntry = entries
+                .filter(entry => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+            if (!visibleEntry) return;
+
+            navLinks.forEach(link => {
+                const isActive = link.getAttribute('href') === `#${visibleEntry.target.id}`;
+                link.classList.toggle('active', isActive);
+            });
+
+            document.querySelectorAll('.mobile-app-link[href^="#"]').forEach(link => {
+                const isActive = link.getAttribute('href') === `#${visibleEntry.target.id}`;
+                link.classList.toggle('active', isActive);
+            });
+        }, {
+            rootMargin: '-20% 0px -55% 0px',
+            threshold: [0.05, 0.25, 0.5]
+        });
+
+        navSections.forEach(section => navObserver.observe(section));
     }
 
     // بقعة الضوء
@@ -1523,9 +1582,18 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // أزرار السيرة الذاتية
     const cvHeaderBtn = document.getElementById('cvHeaderBtn');
+    const cvMobileBtn = document.getElementById('cvMobileBtn');
     const cvModal = document.getElementById('cvModal');
     if (cvHeaderBtn && cvModal) {
         cvHeaderBtn.addEventListener('click', () => { cvModal.style.display = 'flex'; });
+    }
+    if (cvMobileBtn && cvModal) {
+        cvMobileBtn.addEventListener('click', () => {
+            if (mobileMenu) mobileMenu.classList.remove('open');
+            document.body.classList.remove('mobile-menu-open');
+            cvModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        });
     }
 
     // مودال طلب الخدمة
@@ -1804,6 +1872,113 @@ function initMainServiceRequestButtons() {
 initServiceRequestButtons();
 initMainServiceRequestButtons();
 initRegisterButton();
+
+// سلايدر قسم الخدمات
+document.addEventListener('DOMContentLoaded', function () {
+    const track = document.getElementById('servicesGrid');
+    if (!track) return;
+
+    const cards = Array.from(track.querySelectorAll('.service-card'));
+    const nextBtn = document.querySelector('.slider-btn.next');
+    const prevBtn = document.querySelector('.slider-btn.prev');
+    const dotsContainer = document.querySelector('.slider-dots');
+    if (!cards.length || !dotsContainer) return;
+
+    let currentIndex = 0;
+    dotsContainer.innerHTML = '';
+
+    cards.forEach((_, index) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'slider-dot';
+        dot.setAttribute('aria-label', `الانتقال للخدمة ${index + 1}`);
+        dot.setAttribute('role', 'tab');
+        dot.addEventListener('click', () => scrollToCard(index));
+        dotsContainer.appendChild(dot);
+    });
+
+    const dots = Array.from(dotsContainer.querySelectorAll('.slider-dot'));
+
+    function updateDots(index) {
+        dots.forEach((dot, dotIndex) => {
+            dot.classList.toggle('active', dotIndex === index);
+            dot.setAttribute('aria-selected', dotIndex === index ? 'true' : 'false');
+        });
+    }
+
+    function scrollToCard(index) {
+        if (!cards.length) return;
+        const wrappedIndex = (index + cards.length) % cards.length;
+        const cardRect = cards[wrappedIndex].getBoundingClientRect();
+        const trackRect = track.getBoundingClientRect();
+        track.scrollBy({
+            left: cardRect.left - trackRect.left,
+            behavior: 'smooth'
+        });
+        currentIndex = wrappedIndex;
+        updateDots(wrappedIndex);
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            scrollToCard(currentIndex + 1);
+        });
+    }
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            scrollToCard(currentIndex - 1);
+        });
+    }
+
+    let scrollTimeout;
+    track.addEventListener('scroll', () => {
+        clearTimeout(scrollTimeout);
+        scrollTimeout = setTimeout(() => {
+            const trackRect = track.getBoundingClientRect();
+            let closestIndex = 0;
+            let closestDistance = Infinity;
+
+            cards.forEach((card, index) => {
+                const distance = Math.abs(card.getBoundingClientRect().left - trackRect.left);
+                if (distance < closestDistance) {
+                    closestDistance = distance;
+                    closestIndex = index;
+                }
+            });
+
+            if (closestIndex !== currentIndex) {
+                currentIndex = closestIndex;
+                updateDots(currentIndex);
+            }
+        }, 100);
+    });
+
+    updateDots(0);
+
+    if (cards.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (window.servicesAutoplayTimer) {
+            clearInterval(window.servicesAutoplayTimer);
+        }
+
+        const slider = track.closest('.services-slider');
+        let paused = false;
+        if (slider) {
+            slider.addEventListener('mouseenter', () => { paused = true; });
+            slider.addEventListener('mouseleave', () => { paused = false; });
+            slider.addEventListener('focusin', () => { paused = true; });
+            slider.addEventListener('focusout', () => { paused = false; });
+        }
+        track.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+        track.addEventListener('touchend', () => { paused = false; }, { passive: true });
+
+        window.servicesAutoplayTimer = setInterval(() => {
+            if (!paused && !document.hidden) {
+                scrollToCard((currentIndex + 1) % cards.length);
+            }
+        }, 3800);
+    }
+});
 
 // ============================================================
 // دالة إرسال بيانات التسجيل
