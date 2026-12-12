@@ -4,6 +4,13 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#080d16" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="AFM Portfolio" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./icon/ICON.png" />
     <title>عبد الفضيل محمد - Abdel Fdil Mohamed </title>
     <meta name="description"
         content="عبد الفضيل محمد - مطور واجهات أمامية، مصمم جرافيك، مونتاج فيديو، خبير ذكاء اصطناعي، إدارة سوشيال ميديا، ومؤسس منصة AFM Academic و AFM Designer." />
@@ -22,6 +29,7 @@
 
     <link rel="preload" href="css/style.css" as="style">
     <link rel="preload" href="js/script.js" as="script">
+    <link rel="preload" href="img/logo.png" as="image" type="image/png" fetchpriority="high">
     <link rel="preload" href="css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="icon" href="img/logo.png" />
     <link rel="apple-touch-icon" href="img/logo.png" />
@@ -48,7 +56,7 @@
         <!-- القائمة العلوية -->
         <nav class="navbar" id="navbar">
             <div class="container nav-container">
-                <!-- <div class="logo"><a href="#home"><img class="img-icon" src="icon/New Project.png" alt=""></a></div> -->
+                <div class="logo"><a href="#home"><img class="img-icon" src="icon/ICON.png" alt=""></a></div>
                 <ul class="nav-links">
                     <li><a href="#home" class="active">الرئيسية</a></li>
                     <li><a href="#services">الخدمات</a></li>
@@ -79,7 +87,35 @@
             <a href="#skills">المهارات</a>
             <a href="#testimonials">آراء العملاء</a>
             <a href="#contact">اتصل بي</a>
+            <button class="mobile-cv-btn" id="cvMobileBtn" type="button">
+                <i class="fas fa-file-alt"></i>
+                <span>تحميل السيرة الذاتية</span>
+            </button>
         </div>
+        <div class="mobile-menu-backdrop" id="mobileMenuBackdrop"></div>
+
+        <nav class="mobile-app-nav" aria-label="التنقل السريع">
+            <a href="#home" class="mobile-app-link active" aria-label="الرئيسية">
+                <i class="fas fa-house"></i>
+                <span>الرئيسية</span>
+            </a>
+            <a href="#services" class="mobile-app-link" aria-label="الخدمات">
+                <i class="fas fa-cubes"></i>
+                <span>الخدمات</span>
+            </a>
+            <a href="#portfolio" class="mobile-app-link" aria-label="الأعمال">
+                <i class="fas fa-briefcase"></i>
+                <span>الأعمال</span>
+            </a>
+            <a href="#testimonials" class="mobile-app-link" aria-label="الآراء">
+                <i class="fas fa-comments"></i>
+                <span>الآراء</span>
+            </a>
+            <button class="mobile-app-link" id="mobileMenuTrigger" type="button" aria-label="المزيد">
+                <i class="fas fa-bars"></i>
+                <span>المزيد</span>
+            </button>
+        </nav>
 
         <!-- القسم الرئيسي Hero -->
         <section class="hero" id="home">
@@ -186,7 +222,8 @@
                         <div class="avatar-card">
                             <div class="avatar-card-glow"></div>
                             <div class="avatar-card-inner">
-                                <img src="img/logo.png" alt="عبد الفضيل محمد" class="avatar-img" loading="lazy" />
+                                <img src="img/logo.png" alt="عبد الفضيل محمد" class="avatar-img" width="1115"
+                                    height="1410" loading="eager" fetchpriority="high" decoding="async" />
                             </div>
                             <!-- زوايا مزخرفة -->
                             <span class="corner corner-tl"></span>
@@ -300,7 +337,7 @@
                                 <span class="about-stat-number" data-target="21">0</span>
                                 <span class="about-stat-label">مشروع</span>
                             </div>
-                             <div class="about-stat-item">
+                            <div class="about-stat-item">
                                 <span class="about-stat-number" data-target="21">0</span>
                                 <span class="about-stat-label">عميل</span>
                             </div>
@@ -363,67 +400,78 @@
         <section id="services">
             <div class="container">
                 <h2 class="section-title" data-aos="fade-up">أحدث الخدمات</h2>
-                <div class="services-grid" id="servicesGrid">
-                    <div class="service-card" data-aos="zoom-in">
-                        <div class="service-icon"><i class="fas fa-code"></i></div>
-                        <h3>  انشاء موقع شخصي & Portofolio</h3>
-                        <p style="color:var(--text-secondary)">HTML , CSS , JS ,REACT مواقع فائقة السرعة والأداء.
-                        </p>
-                        <button class="request-btn" data-service=" انشاء موقع شخصي & Portofolio"><i
-                                class="fas fa-paper-plane"></i> طلب الخدمة</button>
+                <p class="section-subtitle" data-aos="fade-up" data-aos-delay="80">
+                    اسحب بإصبعك أو استخدم الأسهم لاستكشاف كل ما نقدمه
+                </p>
+                <div class="services-slider" data-aos="fade-up" data-aos-delay="120">
+                    <div class="slider-viewport">
+                        <div class="services-track" id="servicesGrid">
+                            <article class="service-card" data-aos="zoom-in">
+                                <div class="service-icon"><i class="fas fa-code"></i></div>
+                                <h3>انشاء موقع شخصي &amp; Portofolio</h3>
+                                <p>HTML , CSS , JS , REACT — مواقع فائقة السرعة والأداء.</p>
+                                <button class="request-btn" data-service="انشاء موقع شخصي &amp; Portofolio"><i
+                                        class="fas fa-paper-plane"></i> طلب الخدمة</button>
+                            </article>
+                            <article class="service-card" data-aos="zoom-in">
+                                <div class="service-icon"><i class="fas fa-palette"></i></div>
+                                <h3>تصميم جرافيك</h3>
+                                <p>هويات تجارية، تصاميم سوشيال ميديا، واجهات UI/UX إبداعية.</p>
+                                <button class="request-btn" data-service="تصميم جرافيك"><i class="fas fa-paper-plane"></i>
+                                    طلب الخدمة</button>
+                            </article>
+                            <article class="service-card" data-aos="zoom-in">
+                                <div class="service-icon"><i class="fas fa-film"></i></div>
+                                <h3>مونتاج فيديو</h3>
+                                <p>مونتاج احترافي، موشن جرافيك، إنتاج فيديوهات تسويقية.</p>
+                                <button class="request-btn" data-service="مونتاج فيديو"><i class="fas fa-paper-plane"></i>
+                                    طلب الخدمة</button>
+                            </article>
+                            <article class="service-card" data-aos="zoom-in">
+                                <div class="service-icon"><i class="fas fa-microchip"></i></div>
+                                <h3>الذكاء الاصطناعي</h3>
+                                <p>دمج حلول AI، روبوتات محادثة، أتمتة وتحليل بيانات.</p>
+                                <button class="request-btn" data-service="الذكاء الاصطناعي"><i
+                                        class="fas fa-paper-plane"></i> طلب الخدمة</button>
+                            </article>
+                            <article class="service-card" data-aos="zoom-in">
+                                <div class="service-icon"><i class="fas fa-language"></i></div>
+                                <h3>اللغة الإنجليزية <span class="soon">قريباً</span></h3>
+                                <p>تأسيس، محادثة، IELTS – تدريب معتمد بمناهج حديثة وفعالة.</p>
+                                <button class="request-btn" data-service="اللغة الإنجليزية"><i
+                                        class="fas fa-paper-plane"></i> طلب الخدمة</button>
+                            </article>
+                            <article class="service-card" data-aos="zoom-in">
+                                <div class="service-icon"><i class="fas fa-hashtag"></i></div>
+                                <h3>إدارة السوشيال ميديا</h3>
+                                <p>إدارة كاملة للحسابات، إنشاء محتوى، تسويق، وإدارة الصفحات باحترافية.</p>
+                                <button class="request-btn" data-service="إدارة السوشيال ميديا"><i
+                                        class="fas fa-paper-plane"></i> طلب الخدمة</button>
+                            </article>
+                            <article class="service-card" data-aos="zoom-in">
+                                <div class="service-icon"><i class="fas fa-bullhorn"></i></div>
+                                <h3>إدارة حملات اعلانية</h3>
+                                <p>إدارة حملات اعلانية شاملة على فيسبوك وتيك توك وإنستغرام.</p>
+                                <button class="request-btn" data-service="إدارة حملات اعلانية"><i
+                                        class="fas fa-paper-plane"></i> طلب الخدمة</button>
+                            </article>
+                            <article class="service-card" data-aos="zoom-in">
+                                <div class="service-icon"><i class="fas fa-user-friends"></i></div>
+                                <h3>تقديم استشارة</h3>
+                                <p>استشارة كاملة لمشروعك أو البراند ووضع الاستراتيجيات وتحسين الأداء.</p>
+                                <button class="request-btn" data-service="تقديم علي استشارة"><i
+                                        class="fas fa-paper-plane"></i> طلب الخدمة</button>
+                            </article>
+                        </div>
                     </div>
-                    <div class="service-card" data-aos="zoom-in">
-                        <div class="service-icon"><i class="fas fa-palette"></i></div>
-                        <h3>تصميم جرافيك</h3>
-                        <p style="color:var(--text-secondary)">هويات تجارية، تصاميم سوشيال ميديا، واجهات UI/UX إبداعية.
-                        </p>
-                        <button class="request-btn" data-service="تصميم جرافيك"><i class="fas fa-paper-plane"></i> طلب
-                            الخدمة</button>
-                    </div>
-                    <div class="service-card" data-aos="zoom-in">
-                        <div class="service-icon"><i class="fas fa-film"></i></div>
-                        <h3>مونتاج فيديو</h3>
-                        <p style="color:var(--text-secondary)">مونتاج احترافي، موشن جرافيك، إنتاج فيديوهات تسويقية.</p>
-                        <button class="request-btn" data-service="مونتاج فيديو"><i class="fas fa-paper-plane"></i> طلب
-                            الخدمة</button>
-                    </div>
-                    <div class="service-card" data-aos="zoom-in">
-                        <div class="service-icon"><i class="fas fa-microchip"></i></div>
-                        <h3>الذكاء الاصطناعي</h3>
-                        <p style="color:var(--text-secondary)">دمج حلول AI، روبوتات محادثة، أتمتة وتحليل بيانات.</p>
-                        <button class="request-btn" data-service="الذكاء الاصطناعي"><i class="fas fa-paper-plane"></i>
-                            طلب الخدمة</button>
-                    </div>
-                    <div class="service-card" data-aos="zoom-in">
-                        <div class="service-icon"><i class="fas fa-language"></i></div>
-                        <h3>اللغة الإنجليزية <span class="soon">& قريبا </span> </h3>
-                        <p style="color:var(--text-secondary)">تأسيس، محادثة، IELTS – تدريب معتمد بمناهج حديثة وفعالة.
-                        </p>
-                        <button class="request-btn" data-service="اللغة الإنجليزية"><i class="fas fa-paper-plane"></i>
-                            طلب الخدمة</button>
-                    </div>
-                    <div class="service-card" data-aos="zoom-in">
-                        <div class="service-icon"><i class="fas fa-hashtag"></i></div>
-                        <h3>إدارة السوشيال ميديا</h3>
-                        <p style="color:var(--text-secondary)">إدارة كاملة للحسابات، إنشاء محتوى، تسويق، وإدارة الصفحات
-                            باحترافية.</p>
-                        <button class="request-btn" data-service="إدارة السوشيال ميديا"><i
-                                class="fas fa-paper-plane"></i> طلب الخدمة</button>
-                    </div>
-                    <div class="service-card" data-aos="zoom-in">
-                        <div class="service-icon"><i class="fas fa-bullhorn"></i></div>
-                        <h3>إدارة حملات اعلانية</h3>
-                        <p style="color:var(--text-secondary)">إدارة حملات اعلانيه شاملة فيسبوك وتيك توك وانستقرام </p>
-                        <button class="request-btn" data-service="إدارة حملات اعلانية"><i
-                                class="fas fa-paper-plane"></i> طلب الخدمة</button>
-                    </div>
-                    <div class="service-card" data-aos="zoom-in">
-                        <div class="service-icon"><i class="fas fa-user-friends"></i></div>
-                        <h3>تقديم علي استشارة</h3>
-                        <p style="color:var(--text-secondary)">عمل استشارة كامله لمشروعك او البرند الخاص بيك ووضع
-                            استراتيجيات لمشروعك وتحسين الأداء في المشروع او البراند</p>
-                        <button class="request-btn" data-service="تقديم علي استشارة"><i class="fas fa-paper-plane"></i>
-                            طلب الخدمة</button>
+                    <div class="slider-controls">
+                        <button class="slider-btn prev" type="button" aria-label="السابق">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <div class="slider-dots" role="tablist" aria-label="التنقل بين الخدمات"></div>
+                        <button class="slider-btn next" type="button" aria-label="التالي">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -784,15 +832,24 @@
         <section id="testimonials" style="background:var(--gradient-hero)">
             <div class="container">
                 <h2 class="section-title" data-aos="fade-up">آراء العملاء</h2>
+                <p class="section-subtitle" data-aos="fade-up" data-aos-delay="80">
+                    اسحب بإصبعك أو استخدم الأسهم لاستعراض تجارب عملائنا
+                </p>
 
-                <div class="testimonials-grid" id="testimonialsGrid"></div>
-
-                <!-- ✅ زر عرض المزيد من الآراء -->
-                <div class="show-more-wrapper" id="showMoreWrapper" style="display:none">
-                    <button class="show-more-btn" id="showMoreBtn">
-                        <span>عرض المزيد من الآراء</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
+                <div class="testimonials-slider" data-aos="fade-up" data-aos-delay="120">
+                    <div class="slider-viewport">
+                        <div class="testimonials-track" id="testimonialsGrid"></div>
+                    </div>
+                    <div class="slider-controls testimonials-controls">
+                        <button class="slider-btn testimonials-prev" type="button" aria-label="الرأي السابق">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <div class="slider-dots testimonials-dots" role="tablist"
+                            aria-label="التنقل بين آراء العملاء"></div>
+                        <button class="slider-btn testimonials-next" type="button" aria-label="الرأي التالي">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                    </div>
                 </div>
 
                 <div style="text-align:center;margin-top:2rem">
@@ -913,7 +970,7 @@
                     <div class="account-card" data-aos="fade-up">
 
                         <div class="account-icon"><i class="fas fa-graduation-cap"></i></div>
-                        <div class="account-title">AFMVE <span class="soon">🆕 </span></div>
+                        <div class="account-title">AFMVE <span class="soon">جديد 🌟 </span></div>
                         <p class="account-desc">AFMVE هو أحد الفروع المتخصصة التابعة لـ AFM Academic، ويختص بمجال
                             المونتاج وصناعة المحتوى المرئي، من خلال تقديم حلول إبداعية لتحرير الفيديو، وإضافة المؤثرات
                             البصرية، وتحسين الصوت والصورة، وإنتاج محتوى احترافي يجمع بين الجودة والإبداع والهوية البصرية
@@ -1000,8 +1057,7 @@
                             style="background:var(--bg-card);border-radius:32px;padding:1rem;margin-top:1rem">
                             <div class="stats-flex"
                                 style="display:flex;justify-content:space-around;flex-wrap:wrap;gap:1rem">
-
-       <div class="stat-badge">
+                                <div class="stat-badge">
                                     <div class="num" style="font-size:2rem;font-weight:800;color:var(--accent)">6+</div>
                                     <div class="label">خدمات</div>
                                 </div>
