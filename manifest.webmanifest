@@ -1,0 +1,21 @@
+{
+    "name": "عبد الفضيل محمد",
+    "short_name": "AFM Portfolio",
+    "description": "بورتوفوليو وخدمات عبد الفضيل محمد الرقمية",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#080d16",
+    "theme_color": "#080d16",
+    "lang": "ar",
+    "dir": "rtl",
+    "icons": [
+        {
+            "src": "./icon/ICON.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}
