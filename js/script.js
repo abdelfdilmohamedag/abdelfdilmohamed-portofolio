@@ -510,6 +510,9 @@ function initChatbot() {
     const toggle = document.getElementById('chatbotToggle');
     const windowEl = document.getElementById('chatbotWindow');
     const closeBtn = document.getElementById('chatbotClose');
+    const container = document.getElementById('chatbot');
+    const hint = document.getElementById('chatbotHint');
+    const suggestionButtons = document.querySelectorAll('.chatbot-suggestion');
     const input = document.getElementById('chatInput');
     const sendBtn = document.getElementById('chatSendBtn');
     const messages = document.getElementById('chatMessages');
@@ -537,15 +540,46 @@ function initChatbot() {
     toggle.addEventListener('click', () => {
         const isHidden = windowEl.style.display === 'none' || windowEl.style.display === '';
         windowEl.style.display = isHidden ? 'flex' : 'none';
+        container?.classList.toggle('chat-open', isHidden);
+        document.getElementById('backToTop')?.classList.toggle('chat-open', isHidden);
+        toggle.setAttribute('aria-label', isHidden ? 'إغلاق الدردشة' : 'فتح الدردشة');
         if (isHidden && (chatState === 'idle' || chatState === 'done')) {
             resetChat();
             setTimeout(startConversation, 300);
         }
     });
 
+    suggestionButtons.forEach(button => {
+        button.addEventListener('click', () => {
+            if (button.dataset.chatOpen === 'true') {
+                if (windowEl.style.display === 'none' || windowEl.style.display === '') {
+                    toggle.click();
+                }
+                return;
+            }
+
+            const target = button.dataset.chatTarget;
+            if (target) {
+                container?.classList.add('hint-dismissed');
+                document.querySelector(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    let hintDismissed = false;
+    window.addEventListener('scroll', () => {
+        if (!hintDismissed && window.scrollY > 40) {
+            hintDismissed = true;
+            container?.classList.add('hint-dismissed');
+        }
+    }, { passive: true });
+
     if (closeBtn) {
         closeBtn.addEventListener('click', () => {
             windowEl.style.display = 'none';
+            container?.classList.remove('chat-open');
+            document.getElementById('backToTop')?.classList.remove('chat-open');
+            toggle.setAttribute('aria-label', 'فتح الدردشة');
         });
     }
 
