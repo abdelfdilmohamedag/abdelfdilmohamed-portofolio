@@ -305,7 +305,7 @@ body.light .section-title {
    ============================================================ */
 .back-to-top {
     position: fixed;
-    bottom: clamp(15px, 3vw, 30px);
+    bottom: clamp(145px, 16vw, 165px);
     right: clamp(15px, 3vw, 30px);
     width: clamp(40px, 8vw, 48px);
     height: clamp(40px, 8vw, 48px);
@@ -327,6 +327,12 @@ body.light .section-title {
 .back-to-top.show {
     opacity: 1;
     visibility: visible;
+}
+
+.back-to-top.chat-open {
+    opacity: 0 !important;
+    visibility: hidden;
+    pointer-events: none;
 }
 
 .back-to-top:hover {
@@ -398,6 +404,7 @@ body.light .navbar.scrolled {
     display: flex;
     align-items: center;
     flex: 0 0 auto;
+    
 }
 
 .logo a {
@@ -1871,8 +1878,8 @@ body.light .hero-marquee {
     }
     
     .ceo-icon {
-        width: 50px;
-        height: 50px;
+        width: 34px;
+        height: 34px;
         font-size: 0.95rem;
     }
     
@@ -5216,6 +5223,131 @@ body.light .courses-modal-btn-close:hover {
     align-items: flex-end;
 }
 
+.chatbot-hint {
+    position: absolute;
+    right: calc(100% + 12px);
+    bottom: 0;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px;
+    border: 1px solid rgba(66, 214, 197, 0.24);
+    border-radius: 18px 18px 6px 18px;
+    background: rgba(8, 15, 25, 0.94);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--text-primary);
+    line-height: 1.25;
+    animation: chatHintFloat 3s ease-in-out infinite;
+    transform-origin: bottom right;
+    transition: opacity 0.35s ease, transform 0.35s cubic-bezier(.4, 0, .2, 1), visibility 0.35s;
+}
+
+.chatbot-hint-heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.chatbot-hint-heading div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.chatbot-hint-heading strong {
+    color: var(--accent);
+    font-size: 0.88rem;
+    font-weight: 800;
+}
+
+.chatbot-hint-heading small {
+    color: var(--text-secondary);
+    font-size: 0.72rem;
+}
+
+.chatbot-hint-dot {
+    width: 9px;
+    height: 9px;
+    flex: 0 0 9px;
+    border-radius: 50%;
+    background: #38d79f;
+    box-shadow: 0 0 0 5px rgba(56, 215, 159, 0.12);
+}
+
+.chatbot-suggestions {
+    display: grid;
+    gap: 6px;
+}
+
+.chatbot-suggestion {
+    width: 100%;
+    min-height: 38px;
+    display: grid;
+    grid-template-columns: 22px 1fr 14px;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid rgba(148, 205, 211, 0.12);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, 0.045);
+    color: var(--text-primary);
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: right;
+    padding: 7px 9px;
+    cursor: pointer;
+    transition: 0.22s ease;
+}
+
+.chatbot-suggestion > i:first-child {
+    color: var(--accent);
+}
+
+.chatbot-suggestion:hover {
+    border-color: rgba(66, 214, 197, 0.42);
+    background: rgba(66, 214, 197, 0.10);
+    transform: translateX(-3px);
+}
+
+.suggestion-arrow {
+    color: var(--text-secondary);
+    font-size: 0.65rem;
+}
+
+.chatbot-hint::after {
+    content: "";
+    position: absolute;
+    right: -5px;
+    bottom: 14px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: rgba(8, 15, 25, 0.94);
+    transform: rotate(45deg);
+}
+
+.chatbot-container.chat-open .chatbot-hint {
+    opacity: 0;
+    transform: translateX(12px) scale(0.96);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.chatbot-container.hint-dismissed .chatbot-hint {
+    opacity: 0;
+    transform: translateX(18px) scale(0.94);
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@keyframes chatHintFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-5px); }
+}
+
 .chatbot-toggle {
     width: clamp(50px, 12vw, 60px);
     height: clamp(50px, 12vw, 60px);
@@ -5542,6 +5674,24 @@ body.light .chat-message.bot .chat-bubble {
 
 /* الأجهزة اللوحية */
 @media (max-width: 991px) {
+    .chatbot-container {
+        z-index: 1200;
+    }
+
+    .chatbot-window {
+        z-index: 1201;
+    }
+
+    .back-to-top {
+        z-index: 1300;
+        bottom: 155px;
+        right: 20px;
+    }
+
+    .mobile-app-nav {
+        z-index: 1100;
+    }
+
     .app-wrapper {
         padding-top: 64px;
     }
@@ -5635,8 +5785,8 @@ body.light .chat-message.bot .chat-bubble {
     }
 
     .navbar .img-icon {
-        width: 300px;
-        max-width: 118px;
+        width: 400px;
+        max-width: 150px;
         height: auto;
         object-fit: contain;
     }
@@ -5648,7 +5798,7 @@ body.light .chat-message.bot .chat-bubble {
     }
 
     .navbar .logo {
-        max-width: 118px;
+        max-width: 150px;
     }
 
     .nav-buttons {
@@ -5857,6 +6007,53 @@ body.light .chat-message.bot .chat-bubble {
     .chatbot-container {
         bottom: 80px;
         right: 15px;
+        z-index: 1200;
+    }
+
+    .chatbot-hint {
+        display: none !important;
+        position: fixed;
+        right: 78px;
+        bottom: calc(132px + env(safe-area-inset-bottom));
+        width: 148px;
+        max-width: calc(100vw - 96px);
+        margin: 0;
+        padding: 6px;
+        border-radius: 14px 14px 5px 14px;
+        background: rgba(8, 15, 25, 0.94);
+    }
+
+    .chatbot-hint-heading {
+        display: none;
+    }
+
+    .chatbot-suggestions {
+        grid-template-columns: 1fr;
+        gap: 5px;
+    }
+
+    .chatbot-suggestion {
+        min-height: 36px;
+        grid-template-columns: 20px 1fr 12px;
+        justify-items: start;
+        gap: 4px;
+        padding: 6px 8px;
+        border-radius: 12px;
+        font-size: 0.68rem;
+        line-height: 1.12;
+        text-align: right;
+    }
+
+    .chatbot-suggestion:hover {
+        transform: translateY(-2px);
+    }
+
+    .chatbot-suggestion .suggestion-arrow {
+        display: none;
+    }
+
+    .chatbot-hint::after {
+        display: none;
     }
 
     .chatbot-window {
@@ -5869,6 +6066,19 @@ body.light .chat-message.bot .chat-bubble {
         position: fixed;
         bottom: 0;
         right: 0;
+        z-index: 1201;
+    }
+
+    .back-to-top {
+        z-index: 1300;
+        bottom: 150px;
+        right: 15px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .mobile-app-nav {
+        z-index: 1100;
     }
 
     .contact-wrapper {
