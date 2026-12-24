@@ -1825,17 +1825,45 @@ document.addEventListener('DOMContentLoaded', function () {
     // إضافة رأي
     const addReviewBtn = document.getElementById('addReviewBtn');
     const reviewForm = document.getElementById('reviewForm');
+    const reviewModal = document.getElementById('reviewModal');
     const cancelReviewBtn = document.getElementById('cancelReviewBtn');
     const submitReviewBtn = document.getElementById('submitReviewBtn');
+    const closeReviewModal = () => {
+        if (!reviewModal) return;
+        reviewModal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+        addReviewBtn?.focus();
+    };
 
-    if (addReviewBtn && reviewForm) {
+    if (addReviewBtn && reviewForm && reviewModal) {
         addReviewBtn.addEventListener('click', function () {
-            reviewForm.style.display = reviewForm.style.display === 'none' ? 'block' : 'none';
+            reviewModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            document.getElementById('reviewName')?.focus();
         });
     }
-    if (cancelReviewBtn && reviewForm) {
+    if (cancelReviewBtn && reviewModal) {
         cancelReviewBtn.addEventListener('click', function () {
-            reviewForm.style.display = 'none';
+            closeReviewModal();
+        });
+    }
+    if (reviewModal) {
+        reviewModal.addEventListener('keydown', function (event) {
+            if (event.key !== 'Tab') return;
+            const focusableElements = reviewModal.querySelectorAll(
+                'button:not([disabled]), input:not([disabled]), textarea:not([disabled])'
+            );
+            const firstElement = focusableElements[0];
+            const lastElement = focusableElements[focusableElements.length - 1];
+            if (!firstElement || !lastElement) return;
+
+            if (event.shiftKey && document.activeElement === firstElement) {
+                event.preventDefault();
+                lastElement.focus();
+            } else if (!event.shiftKey && document.activeElement === lastElement) {
+                event.preventDefault();
+                firstElement.focus();
+            }
         });
     }
 
@@ -1868,7 +1896,7 @@ document.addEventListener('DOMContentLoaded', function () {
             if (nameInput) nameInput.value = '';
             if (roleInput) roleInput.value = 'عميل';
             if (textInput) textInput.value = '';
-            if (reviewForm) reviewForm.style.display = 'none';
+            closeReviewModal();
         });
     }
 
@@ -1876,8 +1904,12 @@ document.addEventListener('DOMContentLoaded', function () {
     document.querySelectorAll('.modal-overlay').forEach(overlay => {
         overlay.addEventListener('click', function (e) {
             if (e.target === this) {
-                this.style.display = 'none';
-                document.body.style.overflow = 'auto';
+                if (this === reviewModal) {
+                    closeReviewModal();
+                } else {
+                    this.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
             }
         });
     });
@@ -1886,8 +1918,12 @@ document.addEventListener('DOMContentLoaded', function () {
         if (e.key === 'Escape') {
             document.querySelectorAll('.modal-overlay').forEach(modal => {
                 if (modal.style.display === 'flex') {
-                    modal.style.display = 'none';
-                    document.body.style.overflow = 'auto';
+                    if (modal === reviewModal) {
+                        closeReviewModal();
+                    } else {
+                        modal.style.display = 'none';
+                        document.body.style.overflow = 'auto';
+                    }
                 }
             });
         }
