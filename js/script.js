@@ -23,12 +23,6 @@ function initCustomCursor() {
     cursor.innerHTML = '<span class="pro-cursor-dot"></span><span class="pro-cursor-ring"></span>';
     document.body.appendChild(cursor);
 
-    const nameTarget = document.getElementById('heroNameLens');
-    const lens = document.createElement('div');
-    lens.className = 'hero-name-lens';
-    lens.innerHTML = '<span>Abdel Fdil Mohamed</span>';
-    document.body.appendChild(lens);
-
     let mouseX = -100;
     let mouseY = -100;
     let ringX = -100;
@@ -48,35 +42,13 @@ function initCustomCursor() {
         mouseY = event.clientY;
         cursor.classList.add('visible');
 
-        const overName = Boolean(
-            nameTarget && (event.target === nameTarget || nameTarget.contains(event.target))
-        );
-        lens.classList.toggle('visible', overName);
-
         const interactive = event.target.closest(
             'a, button, input, textarea, select, [role="button"], .chatbot-toggle'
         );
         cursor.classList.toggle('interactive', Boolean(interactive));
-
-        lens.style.left = `${mouseX}px`;
-        lens.style.top = `${mouseY}px`;
-
-        if (nameTarget && lens.classList.contains('visible')) {
-            const rect = nameTarget.getBoundingClientRect();
-            const relativeX = Math.max(0, Math.min(1, (mouseX - rect.left) / rect.width));
-            const relativeY = Math.max(0, Math.min(1, (mouseY - rect.top) / rect.height));
-            lens.style.setProperty('--lens-offset-x', `${(relativeX - 0.5) * -96}px`);
-            lens.style.setProperty('--lens-offset-y', `${(relativeY - 0.5) * -18}px`);
-        }
     });
 
     document.addEventListener('pointerleave', () => cursor.classList.remove('visible'));
-    nameTarget?.addEventListener('pointerenter', () => {
-        lens.classList.add('visible');
-    });
-    nameTarget?.addEventListener('pointerleave', () => {
-        lens.classList.remove('visible');
-    });
 
     renderCursor();
 }
@@ -827,7 +799,7 @@ function initChatbot() {
 // دوال المشاريع - مع فلتر افتراضي لتصميم جرافيك وعرض 3 مشاريع فقط
 // ============================================================
 let currentCategory = 'تصميم جرافيك';
-const PROJECTS_PER_PAGE = 2;
+const PROJECTS_PER_PAGE = 12;
 let isShowingAll = false;
 
 function filterPortfolio(category) {
@@ -2605,4 +2577,233 @@ document.addEventListener('DOMContentLoaded', function () {
                 'color:#ff0000;font-size:14px;');
 
 })();
+
+// معرض المشاريع المتحرك على نمط Dimension
+document.addEventListener('DOMContentLoaded', function () {
+    const gallery = document.getElementById('dimensionGallery');
+    if (!gallery) return;
+
+    const track = document.getElementById('dimensionTrack');
+    const list = document.getElementById('dimensionList');
+    const projectNav = document.getElementById('dimensionProjectNav');
+    const stage = document.getElementById('dimensionStage');
+    const sourceCards = Array.from(document.querySelectorAll('.portfolio-card'));
+    let activeCategory = 'تصميم جرافيك';
+    let activeIndex = 0;
+    let visibleProjects = [];
+    let wheelLocked = false;
+
+    const getProject = (card) => ({
+        title: card.dataset.title || card.querySelector('h3')?.textContent?.trim() || 'مشروع',
+        desc: card.dataset.desc || card.querySelector('p')?.textContent?.trim() || '',
+        category: card.dataset.category || 'عام',
+        link: card.dataset.link || '#',
+        img: card.dataset.img || '',
+        date: card.dataset.date || ''
+    });
+
+    const getCategoryProjects = () =>
+        sourceCards
+            .filter(card => activeCategory === 'الكل' || card.dataset.category === activeCategory)
+            .map(getProject);
+
+    function setCategory(category) {
+        activeCategory = category;
+        activeIndex = 0;
+        visibleProjects = getCategoryProjects();
+        if (track.animate) {
+            track.animate([
+                { opacity: 0, transform: 'translateX(18px)' },
+                { opacity: 1, transform: 'translateX(0)' }
+            ], { duration: 480, easing: 'cubic-bezier(.2,.75,.25,1)' });
+        }
+        document.querySelectorAll('.dimension-category-btn').forEach(button => {
+            const isActive = button.dataset.category === category;
+            button.classList.toggle('is-active', isActive);
+            button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        });
+        render();
+    }
+
+    function render() {
+        if (!visibleProjects.length) visibleProjects = getCategoryProjects();
+        if (activeIndex >= visibleProjects.length) activeIndex = 0;
+
+        const active = visibleProjects[activeIndex];
+        track.innerHTML = '';
+        list.innerHTML = '';
+        if (projectNav) projectNav.innerHTML = '';
+
+        visibleProjects.forEach((project, index) => {
+            const card = document.createElement('article');
+            card.className = 'dimension-card';
+
+            const delta = index - activeIndex;
+            if (delta === 0) card.classList.add('is-active');
+            else if (delta === 1) card.classList.add('is-next');
+            else if (delta === 2) card.classList.add('is-next-2');
+            else if (delta === -1) card.classList.add('is-prev');
+            else if (delta === -2) card.classList.add('is-prev-2');
+            else card.style.visibility = 'hidden';
+
+            card.innerHTML = `<img src="${project.img}" alt="${project.title}" loading="lazy">`;
+            card.addEventListener('click', () => {
+                if (index === activeIndex) {
+                    if (typeof openProjectModal === 'function') openProjectModal(project);
+                } else {
+                    activeIndex = index;
+                    render();
+                }
+            });
+            track.appendChild(card);
+
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.textContent = project.title.length > 28
+                ? project.title.slice(0, 28) + '...'
+                : project.title;
+            item.classList.toggle('is-active', index === activeIndex);
+            item.addEventListener('click', () => {
+                activeIndex = index;
+                render();
+            });
+            list.appendChild(item);
+
+            if (projectNav) {
+                const navItem = document.createElement('button');
+                navItem.type = 'button';
+                navItem.className = index === activeIndex ? 'is-active' : '';
+                navItem.setAttribute('aria-label', `عرض المشروع ${index + 1}: ${project.title}`);
+                navItem.setAttribute('aria-current', index === activeIndex ? 'true' : 'false');
+                navItem.innerHTML = `<img src="${project.img}" alt="" loading="lazy">`;
+                navItem.addEventListener('click', () => {
+                    if (index === activeIndex) return;
+                    const direction = index > activeIndex ? 1 : -1;
+                    const activeCard = track.querySelector('.dimension-card.is-active');
+                    if (activeCard) {
+                        activeCard.classList.remove('is-active');
+                        activeCard.classList.add(direction > 0 ? 'is-leaving-next' : 'is-leaving-prev');
+                    }
+                    activeIndex = index;
+                    window.setTimeout(() => render(), 220);
+                });
+                projectNav.appendChild(navItem);
+            }
+        });
+
+        const indexText = String(activeIndex + 1).padStart(2, '0');
+        document.getElementById('dimensionIndex').textContent = indexText;
+        const nameElement = document.getElementById('dimensionName');
+        const descriptionElement = document.getElementById('dimensionDescription');
+        nameElement.textContent = active.title;
+        descriptionElement.textContent = active.desc;
+        nameElement.setAttribute('aria-live', 'polite');
+        descriptionElement.setAttribute('aria-live', 'polite');
+        document.getElementById('dimensionCategory').textContent = active.category;
+        document.getElementById('dimensionYear').textContent = active.date
+            ? active.date.slice(0, 4)
+            : '2026';
+        document.getElementById('dimensionInfoTitle').textContent = active.title;
+        document.getElementById('dimensionInfoCategory').textContent = active.category;
+
+        document.getElementById('dimensionMore').onclick = () => {
+            if (typeof openProjectModal === 'function') openProjectModal(active);
+        };
+        document.getElementById('dimensionVisit').onclick = () => {
+            if (active.link && active.link !== '#') window.open(active.link, '_blank', 'noopener');
+        };
+        document.getElementById('dimensionShare').onclick = () => {
+            if (typeof openShareModalWithLink === 'function') {
+                openShareModalWithLink(active.link, active.title);
+            }
+        };
+    }
+
+    function move(direction) {
+        if (!visibleProjects.length) return;
+        const activeCard = track.querySelector('.dimension-card.is-active');
+        if (activeCard) {
+            activeCard.classList.remove('is-active');
+            activeCard.classList.add(direction > 0 ? 'is-leaving-next' : 'is-leaving-prev');
+        }
+
+        track.style.pointerEvents = 'none';
+        stage.animate([
+            { filter: 'brightness(.78)', transform: `translate3d(${direction * 6}px, 0, 0)` },
+            { filter: 'brightness(1)', transform: 'translate3d(0, 0, 0)' }
+        ], { duration: 360, easing: 'cubic-bezier(.18,.76,.28,1)' });
+
+        window.setTimeout(() => {
+            activeIndex = (activeIndex + direction + visibleProjects.length) % visibleProjects.length;
+            track.style.pointerEvents = '';
+            render();
+        }, 280);
+    }
+
+    document.getElementById('dimensionPrev').addEventListener('click', () => move(-1));
+    document.getElementById('dimensionNext').addEventListener('click', () => move(1));
+
+    gallery.addEventListener('wheel', (event) => {
+        if (Math.abs(event.deltaY) < 12 || wheelLocked) return;
+        event.preventDefault();
+        wheelLocked = true;
+        move(event.deltaY > 0 ? 1 : -1);
+        setTimeout(() => { wheelLocked = false; }, 700);
+    }, { passive: false });
+
+    gallery.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') move(-1);
+        if (event.key === 'ArrowRight') move(1);
+    });
+    gallery.tabIndex = 0;
+
+    let pointerStartX = 0;
+    gallery.addEventListener('touchstart', event => {
+        pointerStartX = event.changedTouches[0].clientX;
+    }, { passive: true });
+    gallery.addEventListener('touchend', event => {
+        const distance = event.changedTouches[0].clientX - pointerStartX;
+        if (Math.abs(distance) > 45) move(distance < 0 ? 1 : -1);
+    }, { passive: true });
+
+    gallery.addEventListener('mousemove', event => {
+        const rect = gallery.getBoundingClientRect();
+        const x = ((event.clientX - rect.left) / rect.width - 0.5) * 18;
+        const y = ((event.clientY - rect.top) / rect.height - 0.5) * 12;
+        stage.style.setProperty('--mx', `${x}px`);
+        stage.style.setProperty('--my', `${y}px`);
+    });
+    gallery.addEventListener('mouseleave', () => {
+        stage.style.setProperty('--mx', '0px');
+        stage.style.setProperty('--my', '0px');
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', () => setCategory(button.dataset.category));
+    });
+
+    document.querySelectorAll('.dimension-category-btn').forEach(button => {
+        button.addEventListener('click', () => setCategory(button.dataset.category));
+    });
+
+    window.addEventListener('resize', () => {
+        stage.style.setProperty('--mx', '0px');
+        stage.style.setProperty('--my', '0px');
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.setAttribute('aria-pressed', button.classList.contains('active') ? 'true' : 'false');
+    });
+
+    setCategory(activeCategory);
+
+    document.querySelectorAll('.filter-btn').forEach(button => {
+        button.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(item => {
+                item.setAttribute('aria-pressed', item === button ? 'true' : 'false');
+            });
+        });
+    });
+
+});
 
