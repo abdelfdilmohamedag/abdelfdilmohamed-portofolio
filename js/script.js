@@ -15,6 +15,85 @@ let registerType = 'طالب';
 let regCvFile = null;
 let regCvFileData = null;
 
+function initCustomCursor() {
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
+
+    const cursor = document.createElement('div');
+    cursor.className = 'pro-cursor';
+    cursor.innerHTML = '<span class="pro-cursor-dot"></span><span class="pro-cursor-ring"></span>';
+    document.body.appendChild(cursor);
+
+    const nameTarget = document.getElementById('heroNameLens');
+    const lens = document.createElement('div');
+    lens.className = 'hero-name-lens';
+    lens.innerHTML = '<span>Abdel Fdil Mohamed</span>';
+    document.body.appendChild(lens);
+
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+
+    const renderCursor = () => {
+        ringX += (mouseX - ringX) * 0.16;
+        ringY += (mouseY - ringY) * 0.16;
+        cursor.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+        cursor.querySelector('.pro-cursor-ring').style.transform =
+            `translate3d(${ringX - mouseX}px, ${ringY - mouseY}px, 0)`;
+        requestAnimationFrame(renderCursor);
+    };
+
+    document.addEventListener('pointermove', event => {
+        mouseX = event.clientX;
+        mouseY = event.clientY;
+        cursor.classList.add('visible');
+
+        const overName = Boolean(
+            nameTarget && (event.target === nameTarget || nameTarget.contains(event.target))
+        );
+        lens.classList.toggle('visible', overName);
+
+        const interactive = event.target.closest(
+            'a, button, input, textarea, select, [role="button"], .chatbot-toggle'
+        );
+        cursor.classList.toggle('interactive', Boolean(interactive));
+
+        lens.style.left = `${mouseX}px`;
+        lens.style.top = `${mouseY}px`;
+
+        if (nameTarget && lens.classList.contains('visible')) {
+            const rect = nameTarget.getBoundingClientRect();
+            const relativeX = Math.max(0, Math.min(1, (mouseX - rect.left) / rect.width));
+            const relativeY = Math.max(0, Math.min(1, (mouseY - rect.top) / rect.height));
+            lens.style.setProperty('--lens-offset-x', `${(relativeX - 0.5) * -96}px`);
+            lens.style.setProperty('--lens-offset-y', `${(relativeY - 0.5) * -18}px`);
+        }
+    });
+
+    document.addEventListener('pointerleave', () => cursor.classList.remove('visible'));
+    nameTarget?.addEventListener('pointerenter', () => {
+        lens.classList.add('visible');
+    });
+    nameTarget?.addEventListener('pointerleave', () => {
+        lens.classList.remove('visible');
+    });
+
+    renderCursor();
+}
+
+function initProInteractions() {
+    if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
+
+    const cardSelector = '.service-card, .portfolio-card, .skill-pro-card, .testimonial-card, .account-card, .collab-item, .platform-card, .contact-card';
+    document.addEventListener('pointermove', event => {
+        const card = event.target.closest(cardSelector);
+        if (!card) return;
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--spot-x', `${event.clientX - rect.left}px`);
+        card.style.setProperty('--spot-y', `${event.clientY - rect.top}px`);
+    });
+}
+
 // ============================================================
 // تصفية المهارات المتقدمة مع عرض المزيد
 // ============================================================
@@ -1479,6 +1558,8 @@ function escapeHtml(str) {
 // ============================================================
 document.addEventListener('DOMContentLoaded', function () {
     console.log('🚀 بدء تهيئة الموقع...');
+    initCustomCursor();
+    initProInteractions();
 
     if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
         navigator.serviceWorker.register('./sw.js').catch(error => {
@@ -1566,7 +1647,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (scrollFill) scrollFill.style.height = progress + '%';
         if (backToTop) backToTop.classList.toggle('show', window.scrollY > 300);
         if (navbar) navbar.classList.toggle('scrolled', window.scrollY > 20);
-    });
+    }, { passive: true });
+    window.dispatchEvent(new Event('scroll'));
 
     if (backToTop) {
         backToTop.addEventListener('click', () => {
