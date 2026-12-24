@@ -46,8 +46,6 @@
     <link rel="preload" href="css/style.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
     <link rel="icon" href="img/logo.png" />
     <link rel="apple-touch-icon" href="img/logo.png" />
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800&display=swap"
-        rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
     <link rel="stylesheet" href="css/style.css">
@@ -223,6 +221,7 @@
                     <div class="hero-divider"></div>
 
                     <div class="visual-stage" data-aos="zoom-in" data-aos-delay="200">
+                        <span class="portrait-name" aria-hidden="true">ABDEL FDIL</span>
                         <!-- حلقات دوارة -->
                         <div class="stage-ring stage-ring-1"></div>
                         <div class="stage-ring stage-ring-2"></div>
@@ -414,7 +413,7 @@
             <div class="container">
                 <h2 class="section-title" data-aos="fade-up">أحدث الخدمات</h2>
                 <p class="section-subtitle" data-aos="fade-up" data-aos-delay="80">
-                    اسحب بإصبعك أو استخدم الأسهم لاستكشاف كل ما نقدمه
+                   اطلب خدمتك الان 
                 </p>
                 <div class="services-slider" data-aos="fade-up" data-aos-delay="120">
                     <div class="slider-viewport">
@@ -493,13 +492,74 @@
         <!-- ============================================================ -->
         <!-- معرض الأعمال -->
         <!-- ============================================================ -->
-        <section id="portfolio" style="background:var(--gradient-hero)">
+        <section id="portfolio" class="portfolio-gallery-section">
             <div class="container">
-                <h2 class="section-title" data-aos="fade-up">معرض <span style="color:var(--accent)">أعمالي</span></h2>
                 <div class="filter-buttons" id="filterButtons">
                     <button class="filter-btn" data-category="تصميم جرافيك"> <i class="fas fa-paint-brush"></i> تصميم جرافيك   ( 6+ ) </button>
                     <button class="filter-btn" data-category="مونتاج فيديو"> <i class="fas fa-video"></i> مونتاج فيديو ( 3+ ) </button>
                     <button class="filter-btn" data-category="تطوير ويب"> <i class="fas fa-laptop"></i> مشاريع ويب & قوالب للبيع  ( 3+ )</button>
+                </div>
+                <div class="dimension-gallery" id="dimensionGallery" aria-label="معرض المشاريع المتحرك">
+                    <div class="dimension-grid-lines"></div>
+                    <div class="dimension-stage" id="dimensionStage">
+                        <h2 class="dimension-section-title">معرض <span>أعمالي</span></h2>
+                        <aside class="dimension-category-rail" id="dimensionCategoryRail" aria-label="أقسام الأعمال">
+                            <span class="dimension-category-label">الأقسام</span>
+                            <button type="button" class="dimension-category-btn is-active" data-category="تصميم جرافيك">
+                                <i class="fas fa-paint-brush"></i>
+                                <span>تصميم جرافيك</span>
+                                <strong>6</strong>
+                            </button>
+                            <button type="button" class="dimension-category-btn" data-category="مونتاج فيديو">
+                                <i class="fas fa-video"></i>
+                                <span>مونتاج فيديو</span>
+                                <strong>3</strong>
+                            </button>
+                            <button type="button" class="dimension-category-btn" data-category="تطوير ويب">
+                                <i class="fas fa-laptop"></i>
+                                <span>تطوير ويب</span>
+                                <strong>3</strong>
+                            </button>
+                        </aside>
+                        <aside class="dimension-left">
+                            <span class="dimension-index" id="dimensionIndex">01</span>
+                            <h3 class="dimension-name" id="dimensionName"></h3>
+                            <p class="dimension-description" id="dimensionDescription"></p>
+                        </aside>
+
+                        <div class="dimension-viewport">
+                            <div class="dimension-track" id="dimensionTrack"></div>
+                        </div>
+
+                        <aside class="dimension-right">
+                            <div class="dimension-category">
+                                <h3 id="dimensionCategory">تصميم جرافيك</h3>
+                                <span id="dimensionYear">2026</span>
+                            </div>
+                            <nav class="dimension-list" id="dimensionList" aria-label="قائمة المشاريع"></nav>
+                        </aside>
+
+                        <div class="dimension-info" id="dimensionInfo">
+                            <div>
+                                <h3 id="dimensionInfoTitle"></h3>
+                                <span id="dimensionInfoCategory"></span>
+                            </div>
+                            <button class="dimension-info-more" id="dimensionMore" type="button">
+                                <span>المزيد</span>
+                                <i class="fas fa-arrow-down"></i>
+                            </button>
+                            <div class="dimension-info-actions">
+                                <button type="button" id="dimensionVisit"><i class="fas fa-eye"></i> عرض المشروع</button>
+                                <button type="button" id="dimensionShare" aria-label="مشاركة المشروع"><i class="fas fa-share-alt"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dimension-controls">
+                        <button type="button" id="dimensionPrev" aria-label="المشروع السابق"><i class="fas fa-arrow-right"></i></button>
+                        <button type="button" id="dimensionNext" aria-label="المشروع التالي"><i class="fas fa-arrow-left"></i></button>
+                    </div>
+                    <nav class="dimension-project-nav" id="dimensionProjectNav" aria-label="تنقل المشاريع"></nav>
                 </div>
                 <div class="portfolio-grid" id="portfolioGrid">
                     <!-- مشاريع الجرافيك -- -->
@@ -700,8 +760,8 @@
                     <!-- مشاريع الويب -->
                     <!-- 1 -->
                     <div class="portfolio-card" data-category="تطوير ويب"
-                        data-title="    قوالب مواقع شخصية تعرض فيها اعمالك لو انت صانع محتوي وبتقدم خدمه معروضه للبيع "
-                        data-desc=" قوالب جاهزه للتعديل فورا لو انت صاحب براند او صانع محتوي عايز تقدم خدمتك او لو انت محل ملابس وكثر من القوالب موجوده ومعروضه للبيع "
+                        data-title="    قوالب مواقع شخصية تعرض فيها اعمالك  "
+                        data-desc=" قوالب جاهزه للتعديل فورا لو انت صاحب براند  "
                         data-link="https://wa.me/201006153136?text=مرحباً، أود اعرف اكثر عن قوالب المواقع بالتفصيل "
                         data-img="work/web/3.png" data-date="2026-9-11">
                         <div class="portfolio-img" style="background-image:url('work/web/3.png')">
@@ -724,8 +784,8 @@
                     </div>
                     <!-- 2 -->
                     <div class="portfolio-card" data-category="تطوير ويب"
-                        data-title=" portofolio /موقع احترافي يعبر عنك وعن خدماتك التي تقدمها باحترافيه "
-                        data-desc=" موقع احترافي يعبر عنك وعن خدماتك التي تقدمها باحترافيه  وقابل للتطوير "
+                        data-title=" موقع احترافي يعبر عنك وعن خدماتك التي تقدمها "
+                        data-desc=" موقع احترافي يعبر عنك وعن خدماتك التي تقدمها "
                         data-link="https://abdelfdilmohamedag.github.io/AFM1/" data-img="work/web/2.png"
                         data-date="2026-9-9">
                         <div class="portfolio-img" style="background-image:url('work/web/2.png')">
@@ -745,7 +805,8 @@
                         </div>
                     </div>
                     <!-- 3 -->
-                    <div class="portfolio-card" data-category="تطوير ويب" data-title=" موقع لعرض مشاريعك في شكل بسيط"
+                    <div class="portfolio-card" data-category="تطوير ويب"
+                        data-title=" موقع لعرض مشاريعك في شكل بسيط"
                         data-desc=" موقع لعرض مشاريعك في شكل بسيط وسهل الاستخدام "
                         data-link="https://abdelfdilmohamedag.github.io/AFM2/" data-img="work/web/1.png"
                         data-date="2026-02-20">
@@ -846,7 +907,7 @@
             <div class="container">
                 <h2 class="section-title" data-aos="fade-up">آراء العملاء</h2>
                 <p class="section-subtitle" data-aos="fade-up" data-aos-delay="80">
-                    اسحب بإصبعك أو استخدم الأسهم لاستعراض تجارب عملائنا
+                  تقيمات العملاء
                 </p>
 
                 <div class="testimonials-slider" data-aos="fade-up" data-aos-delay="120">
@@ -988,7 +1049,7 @@
                             المونتاج وصناعة المحتوى المرئي، من خلال تقديم حلول إبداعية لتحرير الفيديو، وإضافة المؤثرات
                             البصرية، وتحسين الصوت والصورة، وإنتاج محتوى احترافي يجمع بين الجودة والإبداع والهوية البصرية
                             المميزة.</p>
-                        <a href="https://www.facebook.com/share/1C6JCHN9mM/" target="_blank" rel="noopener noreferrer"
+                        <a href="https://www.facebook.com/share/1f2MVi7ucL/" target="_blank" rel="noopener noreferrer"
                             class="account-btn">زيارة المنصة <i class="fas fa-external-link-alt"></i></a>
                     </div>
                     <div class="account-card" data-aos="fade-up" data-aos-delay="100">
@@ -1046,7 +1107,7 @@
                             </div>
                             <div class="contact-item">
                                 <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
-                                <div><strong>العنوان:</strong> الكريمات , مركز اطفيح , محافظه الجيزة</div>
+                                <div> الكريمات , مركز اطفيح , محافظه الجيزة</div>
                             </div>
                         </div>
                         <div class="social-icons">
