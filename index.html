@@ -1329,7 +1329,35 @@
 
         <!-- شات بوت -->
         <div class="chatbot-container" id="chatbot">
-            <button class="chatbot-toggle" id="chatbotToggle"><i class="fas fa-comment-dots"></i></button>
+            <div class="chatbot-hint" id="chatbotHint" aria-live="polite">
+                <div class="chatbot-hint-heading">
+                    <span class="chatbot-hint-dot"></span>
+                    <div>
+                        <strong>محتاج مساعدة؟</strong>
+                        <small>اختار وجهتك أو دردشنا</small>
+                    </div>
+                </div>
+                <div class="chatbot-suggestions" aria-label="اقتراحات سريعة">
+                    <button type="button" class="chatbot-suggestion" data-chat-target="#about">
+                        <i class="fas fa-user"></i>
+                        <span>من نحن</span>
+                        <i class="fas fa-chevron-left suggestion-arrow"></i>
+                    </button>
+                    <button type="button" class="chatbot-suggestion" data-chat-target="#services">
+                        <i class="fas fa-cubes"></i>
+                        <span>خدماتنا</span>
+                        <i class="fas fa-chevron-left suggestion-arrow"></i>
+                    </button>
+                    <button type="button" class="chatbot-suggestion" data-chat-open="true">
+                        <i class="fas fa-comments"></i>
+                        <span>تواصل معنا</span>
+                        <i class="fas fa-chevron-left suggestion-arrow"></i>
+                    </button>
+                </div>
+            </div>
+            <button class="chatbot-toggle" id="chatbotToggle" type="button" aria-label="فتح الدردشة">
+                <i class="fas fa-comment-dots"></i>
+            </button>
             <div class="chatbot-window" id="chatbotWindow" style="display:none">
                 <div class="chatbot-header">
                     <span><i class="fas fa-robot"></i> مساعد Abdel Fdil Mohamed الذكي</span>
