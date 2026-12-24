@@ -857,45 +857,64 @@
                         <i class="fas fa-layer-group"></i>
                         المهارات والتقنيات
                     </span>
-                    <h2 class="section-title skills-title">مهاراتي و تقنياتي الإبداعية</h2>
+                    <h2 class="section-title skills-title">مهاراتي</h2>
                     <p class="skills-subtitle">
                         مجموعة الأدوات التي أستخدمها لبناء تجارب رقمية استثنائية
                     </p>
                 </div>
 
-                <!-- أزرار التصفية -->
-                <div class="skill-filter-buttons" data-aos="fade-up" data-aos-delay="100">
-                    <button class="skill-filter-btn" data-filter="frontend">
-                        <i class="fas fa-code"></i>
-                        <span>اللغات</span>
-                        <span class="filter-count">5+</span>
-                    </button>
-                    <button class="skill-filter-btn" data-filter="design">
-                        <i class="fas fa-paint-brush"></i>
-                        <span>مهارات الإبداع</span>
-                        <span class="filter-count">5+</span>
-                    </button>
-                    <button class="skill-filter-btn" data-filter="ai">
-                        <i class="fas fa-robot"></i>
-                        <span>الذكاء الاصطناعي</span>
-                        <span class="filter-count">2+</span>
-                    </button>
-                    <button class="skill-filter-btn" data-filter="tools">
-                        <i class="fas fa-tools"></i>
-                        <span>أدوات وتقنيات</span>
-                        <span class="filter-count">4+</span>
-                    </button>
-                </div>
+                <div class="skills-orbit-field" id="skillsOrbitField" role="region"
+                    aria-label="المهارات والتقنيات حول الكرة الأرضية">
+                    <div class="skills-orbit-ring skills-orbit-ring-outer" aria-hidden="true"></div>
+                    <div class="skills-orbit-ring skills-orbit-ring-inner" aria-hidden="true"></div>
 
-                <!-- شبكة المهارات -->
-                <div class="skills-pro-grid" id="skillsGrid"></div>
+                    <div class="skills-globe" aria-hidden="true">
+                        <div class="skills-globe-glow"></div>
+                        <div class="skills-globe-sphere">
+                            <svg viewBox="0 0 300 300" role="presentation">
+                                <defs>
+                                    <clipPath id="skillsGlobeClip">
+                                        <circle cx="150" cy="150" r="143" />
+                                    </clipPath>
+                                    <radialGradient id="skillsGlobeOcean" cx="34%" cy="28%" r="78%">
+                                        <stop offset="0%" stop-color="#35e4d1" stop-opacity=".85" />
+                                        <stop offset="48%" stop-color="#146b9c" stop-opacity=".94" />
+                                        <stop offset="100%" stop-color="#07142d" />
+                                    </radialGradient>
+                                </defs>
+                                <circle cx="150" cy="150" r="143" fill="url(#skillsGlobeOcean)" />
+                                <g clip-path="url(#skillsGlobeClip)">
+                                    <path class="globe-land" d="M75 64 95 51 115 56 122 73 111 83 119 99 108 114 91 109 81 94 67 91 62 77Z" />
+                                    <path class="globe-land" d="m119 119 20 4 13 18-7 21-12 20-5 24-12 15-10-18 2-23-9-18 7-20-8-12Z" />
+                                    <path class="globe-land" d="m155 71 18-12 22 7 11 15 25 3 14 14-7 17-22 2-11 13-21-5-7 14-19-4-10-16-18-8-6-20 15-8Z" />
+                                    <path class="globe-land" d="m194 145 22-7 20 10 5 19-16 13-18-5-13-14Z" />
+                                    <g class="globe-grid">
+                                        <ellipse cx="150" cy="150" rx="54" ry="143" />
+                                        <ellipse cx="150" cy="150" rx="102" ry="143" />
+                                        <ellipse cx="150" cy="150" rx="143" ry="52" />
+                                        <ellipse cx="150" cy="150" rx="143" ry="101" />
+                                    </g>
+                                    <path class="globe-scan-line" d="M10 150h280" />
+                                </g>
+                                <circle class="globe-rim" cx="150" cy="150" r="143" />
+                            </svg>
+                        </div>
+                        <div class="skills-globe-core">
+                            <span class="globe-core-mark">AFM</span>
+                            <span class="globe-core-caption">DIGITAL WORLD</span>
+                        </div>
+                        <span class="globe-signal globe-signal-one"></span>
+                        <span class="globe-signal globe-signal-two"></span>
+                        <span class="globe-signal globe-signal-three"></span>
+                    </div>
 
-                <!-- زر عرض المزيد (خاص بالمهارات فقط) -->
-                <div class="skills-show-more-wrapper" id="skillsShowMoreWrapper" style="display:none">
-                    <button class="skills-show-more-btn" id="skillsShowMoreBtn">
-                        <span>عرض المزيد</span>
-                        <i class="fas fa-chevron-down"></i>
-                    </button>
+                    <div class="skills-orbit-nodes" id="skillsOrbit" role="list"
+                        aria-label="مهارات وتقنيات عبد الفضيل محمد"></div>
+                    <div class="skills-orbit-caption">
+                        <span class="orbit-caption-dot"></span>
+                        <span>من الفكرة إلى التجربة الرقمية</span>
+                        <span class="orbit-caption-count" id="skillsOrbitCount">16 مهارة وتقنية</span>
+                    </div>
                 </div>
             </div>
         </section>
