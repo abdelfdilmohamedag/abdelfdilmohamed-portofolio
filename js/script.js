@@ -56,7 +56,7 @@ function initCustomCursor() {
 function initProInteractions() {
     if (window.matchMedia('(hover: none), (pointer: coarse)').matches) return;
 
-    const cardSelector = '.service-card, .portfolio-card, .skill-pro-card, .testimonial-card, .account-card, .collab-item, .platform-card, .contact-card';
+    const cardSelector = '.service-card, .portfolio-card, .testimonial-card, .account-card, .collab-item, .platform-card, .contact-card';
     document.addEventListener('pointermove', event => {
         const card = event.target.closest(cardSelector);
         if (!card) return;
@@ -67,108 +67,8 @@ function initProInteractions() {
 }
 
 // ============================================================
-// تصفية المهارات المتقدمة مع عرض المزيد
-// ============================================================
-
-function initSkillFilter() {
-    const filterButtons = document.querySelectorAll('.skill-filter-btn');
-    const skillCards = document.querySelectorAll('.skill-pro-card');
-
-    filterButtons.forEach(btn => {
-        btn.addEventListener('click', function () {
-            filterButtons.forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
-
-            currentSkillFilter = this.dataset.filter;
-            skillsVisible = SKILLS_PER_PAGE;
-
-            filterAndShowSkills();
-            updateShowMoreButton();
-        });
-    });
-
-    const showMoreBtn = document.getElementById('showMoreBtn');
-    if (showMoreBtn) {
-        showMoreBtn.addEventListener('click', function () {
-            const totalSkillsInCategory = getTotalSkillsInCategory(currentSkillFilter);
-
-            if (skillsVisible >= totalSkillsInCategory) {
-                skillsVisible = SKILLS_PER_PAGE;
-                this.textContent = 'عرض المزيد +';
-                this.classList.remove('showing-all');
-            } else {
-                skillsVisible += SKILLS_PER_PAGE;
-                if (skillsVisible >= totalSkillsInCategory) {
-                    this.textContent = 'إخفاء ↑';
-                    this.classList.add('showing-all');
-                }
-            }
-
-            filterAndShowSkills();
-            updateShowMoreButton();
-        });
-    }
-}
-
-function getTotalSkillsInCategory(filter) {
-    const skillCards = document.querySelectorAll('.skill-pro-card');
-    let count = 0;
-    skillCards.forEach(card => {
-        const category = card.dataset.category || 'all';
-        if (filter === 'all' || category === filter) {
-            count++;
-        }
-    });
-    return count;
-}
-
-function filterAndShowSkills() {
-    const skillCards = document.querySelectorAll('.skill-pro-card');
-    let visibleCount = 0;
-
-    skillCards.forEach((card) => {
-        const category = card.dataset.category || 'all';
-        const matchesFilter = currentSkillFilter === 'all' || category === currentSkillFilter;
-
-        if (matchesFilter) {
-            if (visibleCount < skillsVisible) {
-                card.style.display = 'block';
-                card.style.animation = 'fadeInUp 0.5s ease forwards';
-                visibleCount++;
-            } else {
-                card.style.display = 'none';
-            }
-        } else {
-            card.style.display = 'none';
-        }
-    });
-}
-
-function updateShowMoreButton() {
-    const showMoreBtn = document.getElementById('showMoreBtn');
-    const totalSkillsInCategory = getTotalSkillsInCategory(currentSkillFilter);
-
-    if (showMoreBtn) {
-        if (totalSkillsInCategory <= SKILLS_PER_PAGE) {
-            showMoreBtn.style.display = 'none';
-        } else {
-            showMoreBtn.style.display = 'block';
-            if (skillsVisible >= totalSkillsInCategory) {
-                showMoreBtn.textContent = 'إخفاء ↑';
-                showMoreBtn.classList.add('showing-all');
-            } else {
-                showMoreBtn.textContent = 'عرض المزيد +';
-                showMoreBtn.classList.remove('showing-all');
-            }
-        }
-    }
-}
-// ============================================================
 // قسم المهارات - النسخة المحسّنة
 // ============================================================
-let currentSkillFilter = 'frontend';
-let skillsVisible = 3;
-const SKILLS_PER_PAGE = 3;
 
 const SKILLS_DATA = [
     { name: "HTML5 & CSS3", icon: "fab fa-html5", level: 100, color: "#e34f26", category: "frontend" },
@@ -206,183 +106,133 @@ function getLevelText(level) {
 
 // عرض المهارات
 function renderSkills() {
-    const grid = document.getElementById('skillsGrid');
-    if (!grid) return;
+    const orbit = document.getElementById('skillsOrbit');
+    if (!orbit) return;
+    const skillCount = document.getElementById('skillsOrbitCount');
+    if (skillCount) skillCount.textContent = `${SKILLS_DATA.length} مهارة وتقنية`;
 
-    grid.innerHTML = SKILLS_DATA.map((s, index) => {
-        const categoryName = CATEGORY_NAMES[s.category] || 'عام';
-        const isHidden = index >= SKILLS_PER_PAGE;
+    orbit.innerHTML = SKILLS_DATA.map((skill, index) => {
+        const categoryName = CATEGORY_NAMES[skill.category] || 'عام';
+        const colorRgb = skill.color.slice(1).match(/.{2}/g)
+            ?.map(value => parseInt(value, 16))
+            .join(', ') || '66, 214, 197';
+        const orbitIndex = index < 8 ? 0 : 1;
+        const orbitSlot = index % 8;
 
         return `
-            <div class="skill-pro-card"
-                 data-category="${s.category}"
-                 data-index="${index}"
-                 style="--skill-color: ${s.color}; --skill-color-bg: ${s.color}18; ${isHidden ? 'display: none;' : ''}">
-                <div class="skill-header">
-                    <div class="skill-icon-wrapper">
-                        <i class="${s.icon}"></i>
-                    </div>
-                    <div class="skill-info">
-                        <h3 class="skill-name">${s.name}</h3>
-                        <span class="skill-category-badge">${categoryName}</span>
-                    </div>
-                    <span class="skill-percent">${s.level}%</span>
-                </div>
-                <div class="progress-wrapper">
-                    <div class="progress-fill-skill" style="width: 0%" data-width="${s.level}%"></div>
-                </div>
-                <div class="skill-level-label">
-                    <span class="level-text">${getLevelText(s.level)}</span>
-                    <span>${s.level}%</span>
-                </div>
+            <div class="skill-satellite"
+                 role="listitem"
+                 data-orbit="${orbitIndex}"
+                 data-slot="${orbitSlot}"
+                 style="--skill-color:${skill.color};--skill-color-rgb:${colorRgb}"
+                 title="${skill.name} — ${categoryName} · ${skill.level}% · ${getLevelText(skill.level)}">
+                <span class="skill-satellite-icon" aria-hidden="true"><i class="${skill.icon}"></i></span>
+                 <span class="skill-satellite-name" dir="auto">${skill.name}</span>
             </div>
         `;
     }).join('');
 
-    const frontendBtn = document.querySelector('.skill-filter-btn[data-filter="frontend"]');
-    if (frontendBtn) frontendBtn.classList.add('active');
-
-    currentSkillFilter = 'frontend';
-    skillsVisible = SKILLS_PER_PAGE;
-
-    filterAndShowSkills();
-    updateSkillsShowMoreButton();
-    initSkillFilter();
-
-    setTimeout(() => {
-        document.querySelectorAll('.progress-fill-skill').forEach(bar => {
-            const card = bar.closest('.skill-pro-card');
-            if (card && card.style.display !== 'none') {
-                bar.style.width = bar.dataset.width;
-            }
-        });
-    }, 300);
+    initSkillsOrbit();
 }
 
-// تهيئة أزرار التصفية
-function initSkillFilter() {
-    document.querySelectorAll('.skill-filter-btn').forEach(btn => {
-        btn.addEventListener('click', function () {
-            document.querySelectorAll('.skill-filter-btn').forEach(b => b.classList.remove('active'));
-            this.classList.add('active');
+function initSkillsOrbit() {
+    const field = document.getElementById('skillsOrbitField');
+    const satellites = Array.from(document.querySelectorAll('.skill-satellite'));
+    if (!field || !satellites.length) return;
 
-            currentSkillFilter = this.dataset.filter;
-            skillsVisible = SKILLS_PER_PAGE;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let orbitTime = 0;
+    let previousFrame = 0;
+    let animationFrame = 0;
+    let isVisible = false;
+    let orbitRadiusX = [0, 0];
+    let orbitRadiusY = [0, 0];
 
-            filterAndShowSkills();
-            updateSkillsShowMoreButton();
-        });
-    });
+    const updateOrbitGeometry = () => {
+        const width = field.clientWidth;
+        const height = field.clientHeight;
+        const sidePadding = width < 600 ? width * 0.12 : 92;
+        const outerRadiusX = Math.max(68, width / 2 - sidePadding);
+        const outerRadiusY = Math.max(130, height / 2 - 60);
+        const innerRadiusXScale = Math.max(
+            0.62,
+            Math.min(0.95, 0.95 - ((width - 300) / 500) * 0.33)
+        );
+        orbitRadiusX = [outerRadiusX, outerRadiusX * innerRadiusXScale];
+        orbitRadiusY = [outerRadiusY, outerRadiusY * 0.62];
 
-    const showMoreBtn = document.getElementById('skillsShowMoreBtn');
-    if (showMoreBtn) {
-        showMoreBtn.addEventListener('click', function () {
-            const total = getTotalSkillsInCategory(currentSkillFilter);
-
-            if (skillsVisible >= total) {
-                skillsVisible = SKILLS_PER_PAGE;
-            } else {
-                skillsVisible += SKILLS_PER_PAGE;
-            }
-
-            filterAndShowSkills();
-            updateSkillsShowMoreButton();
-        });
-    }
-}
-
-function getTotalSkillsInCategory(filter) {
-    let count = 0;
-    document.querySelectorAll('.skill-pro-card').forEach(card => {
-        const category = card.dataset.category || 'all';
-        if (filter === 'all' || category === filter) count++;
-    });
-    return count;
-}
-
-function filterAndShowSkills() {
-    let visibleCount = 0;
-
-    document.querySelectorAll('.skill-pro-card').forEach((card) => {
-        const category = card.dataset.category || 'all';
-        const matches = currentSkillFilter === 'all' || category === currentSkillFilter;
-
-        if (matches) {
-            if (visibleCount < skillsVisible) {
-                card.style.display = 'block';
-                card.style.animation = 'none';
-                card.offsetHeight;
-                card.style.animation = `skillCardIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) ${visibleCount * 0.05}s forwards`;
-                visibleCount++;
-
-                const bar = card.querySelector('.progress-fill-skill');
-                if (bar) {
-                    bar.style.width = '0%';
-                    setTimeout(() => { bar.style.width = bar.dataset.width; }, 100 + visibleCount * 50);
-                }
-            } else {
-                card.style.display = 'none';
-            }
-        } else {
-            card.style.display = 'none';
-        }
-    });
-}
-
-// تحديث زر عرض المزيد (خاص بالمهارات فقط)
-function updateSkillsShowMoreButton() {
-    const wrapper = document.getElementById('skillsShowMoreWrapper');
-    const btn = document.getElementById('skillsShowMoreBtn');
-    if (!wrapper || !btn) return;
-
-    const total = getTotalSkillsInCategory(currentSkillFilter);
-
-    if (total <= SKILLS_PER_PAGE) {
-        wrapper.style.display = 'none';
-        return;
-    }
-
-    wrapper.style.display = 'block';
-    const span = btn.querySelector('span');
-
-    if (skillsVisible >= total) {
-        span.textContent = 'إخفاء';
-        btn.classList.add('showing-all');
-    } else {
-        span.textContent = `عرض المزيد (${total - skillsVisible})`;
-        btn.classList.remove('showing-all');
-    }
-}
-
-// عداد الإحصائيات
-function initSkillCounters() {
-    const statNumbers = document.querySelectorAll('.skill-stats .stat-number');
-    if (!statNumbers.length) return;
-
-    const animate = (el, target, duration = 2000) => {
-        const start = performance.now();
-        const update = (now) => {
-            const progress = Math.min((now - start) / duration, 1);
-            const eased = 1 - Math.pow(1 - progress, 3);
-            el.textContent = Math.floor(target * eased) + '+';
-            if (progress < 1) requestAnimationFrame(update);
-            else el.textContent = target + '+';
-        };
-        requestAnimationFrame(update);
+        field.style.setProperty('--outer-orbit-width', `${outerRadiusX * 2}px`);
+        field.style.setProperty('--outer-orbit-height', `${outerRadiusY * 2}px`);
+        field.style.setProperty('--inner-orbit-width', `${orbitRadiusX[1] * 2}px`);
+        field.style.setProperty('--inner-orbit-height', `${orbitRadiusY[1] * 2}px`);
     };
 
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                statNumbers.forEach(el => animate(el, parseInt(el.dataset.count) || 0));
-                observer.unobserve(entry.target);
-            }
-        });
-    }, { threshold: 0.3 });
+    const updatePositions = () => {
+        satellites.forEach(satellite => {
+            const orbit = Number(satellite.dataset.orbit);
+            const slot = Number(satellite.dataset.slot);
+            const direction = orbit === 0 ? 1 : -0.72;
+            const phase = orbit === 0 ? 0 : Math.PI / 8;
+            const angle = slot * (Math.PI / 4) + phase + orbitTime * direction;
+            const depth = Math.sin(angle);
+            const x = Math.cos(angle) * orbitRadiusX[orbit];
+            const y = Math.sin(angle) * orbitRadiusY[orbit];
+            const z = depth * 42;
+            const scale = 0.88 + ((depth + 1) * 0.06);
 
-    const section = document.querySelector('.skill-stats');
-    if (section) observer.observe(section);
+            satellite.style.transform =
+                `translate(-50%, -50%) translate3d(${x}px, ${y}px, ${z}px) scale(${scale})`;
+            satellite.style.opacity = String(0.58 + ((depth + 1) * 0.21));
+            satellite.style.zIndex = String(depth > 0
+                ? 18 + Math.round(depth * 4)
+                : 5 + Math.round((depth + 1) * 2));
+        });
+    };
+
+    const animate = timestamp => {
+        if (!isVisible || reducedMotion) return;
+        if (previousFrame) {
+            orbitTime += Math.min((timestamp - previousFrame) / 1000, 0.05) * 0.16;
+        }
+        previousFrame = timestamp;
+        updatePositions();
+        animationFrame = requestAnimationFrame(animate);
+    };
+
+    const startAnimation = () => {
+        if (reducedMotion || animationFrame) return;
+        isVisible = true;
+        previousFrame = 0;
+        animationFrame = requestAnimationFrame(animate);
+    };
+
+    const stopAnimation = () => {
+        isVisible = false;
+        previousFrame = 0;
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+    };
+
+    updateOrbitGeometry();
+    updatePositions();
+    window.addEventListener('resize', () => {
+        updateOrbitGeometry();
+        updatePositions();
+    }, { passive: true });
+
+    if (reducedMotion) return;
+
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+            if (entries[0].isIntersecting) startAnimation();
+            else stopAnimation();
+        }, { threshold: 0.05 });
+        observer.observe(field);
+    } else {
+        startAnimation();
+    }
 }
+
 // ============================================================
 // دوال مساعدة
 // ============================================================
